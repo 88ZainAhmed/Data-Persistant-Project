@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -18,10 +19,15 @@ public class MainManager : MonoBehaviour
     
     private bool m_GameOver = false;
 
-    
+    public TextMeshProUGUI playerNameText; //my addition to show player name on screen
+    public Text highScoreText; //my addition to show high score on screen
+    public int currentScore=0; //my addition to track current score
+
     // Start is called before the first frame update
     void Start()
     {
+        UpdateUI();
+        playerNameText.text = $"Player: {DataManager.Instance.PlayerName}"; //my addition to show player name on screen
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -65,7 +71,16 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
+        currentScore=m_Points;
         ScoreText.text = $"Score : {m_Points}";
+        UpdateUI();
+
+        if (currentScore > DataManager.Instance.HighScore)
+        {
+            DataManager.Instance.SaveHighScore(currentScore);
+            UpdateUI();
+        }
+
     }
 
     public void GameOver()
@@ -73,4 +88,16 @@ public class MainManager : MonoBehaviour
         m_GameOver = true;
         GameOverText.SetActive(true);
     }
+    private void UpdateUI()
+    {
+        if (highScoreText == null) Debug.LogError("HighScoreText is not assigned!");
+        if (DataManager.Instance == null) Debug.LogError("DataManager.Instance is null!");
+        else if (DataManager.Instance.HighScorePlayer == null) Debug.LogError("HighScorePlayer is null!");
+
+
+        ScoreText.text = $"{DataManager.Instance.PlayerName} - Score: {currentScore}";
+        highScoreText.text = $"High Score: {DataManager.Instance.HighScore} by {DataManager.Instance.HighScorePlayer}";
+    }
 }
+
+
